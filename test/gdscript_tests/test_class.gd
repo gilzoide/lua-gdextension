@@ -96,6 +96,19 @@ func test_property_setter_name() -> bool:
 	return true
 
 
+func test_property_setter_reentrancy() -> bool:
+	var obj = test_class.new()
+	obj.direct_setter = 42
+	assert(obj.direct_setter == 42, "Setter should be able to store the value with `self.prop = v`")
+	return true
+
+
+func test_property_getter_reentrancy() -> bool:
+	var obj = test_class.new()
+	assert(obj.direct_getter == null, "Getter should be able to read the backing value with `self.prop`")
+	return true
+
+
 func test_property__set() -> bool:
 	var obj = test_class.new()
 	assert(obj.rawget("_set_some_property") == null)

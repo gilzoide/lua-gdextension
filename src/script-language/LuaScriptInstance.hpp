@@ -24,6 +24,7 @@
 
 #include <godot_cpp/classes/ref.hpp>
 #include <godot_cpp/templates/hash_map.hpp>
+#include <godot_cpp/templates/vector.hpp>
 #include "../utils/custom_sol.hpp"
 
 using namespace godot;
@@ -44,6 +45,11 @@ struct LuaScriptInstance {
 	Object *owner;
 	Ref<LuaScript> script;
 	Dictionary data;
+
+	// Properties currently being get/set by their getter/setter. Accessing the same
+	// property again must skip the callbacks, like GDScript does, so that setters and
+	// getters can safely use `self.prop` to read/write the backing value.
+	Vector<StringName> accessing_properties;
 
 	static void register_lua(lua_State *L);
 	static void unregister_lua(lua_State *L);
