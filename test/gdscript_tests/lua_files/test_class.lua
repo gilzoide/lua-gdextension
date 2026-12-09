@@ -39,6 +39,19 @@ function TestClass:set_a(value)
 	self.a = value
 end
 
+-- Accessing the same property from within its setter/getter must not recurse
+-- back into the callback, it should read/write the backing value like GDScript.
+TestClass.direct_setter = property {
+	set = function(self, value)
+		self.direct_setter = value
+	end,
+}
+TestClass.direct_getter = property {
+	get = function(self)
+		return self.direct_getter
+	end,
+}
+
 function TestClass:_set(key, value)
 	if key == "_set_some_property" then
 		self:rawset(key, value)
