@@ -52,6 +52,16 @@ TestClass.direct_getter = property {
 	end,
 }
 
+-- Re-enter a property through a different getter/setter on this instance.
+TestClass.cycle_a = property {
+	get = function(self) return self.cycle_b + 1 end,
+	set = function(self, value) self.cycle_b = value + 1 end,
+}
+TestClass.cycle_b = property {
+	get = function(self) return self.cycle_a + 2 end,
+	set = function(self, value) self.cycle_a = value + 2 end,
+}
+
 function TestClass:_set(key, value)
 	if key == "_set_some_property" then
 		self:rawset(key, value)
