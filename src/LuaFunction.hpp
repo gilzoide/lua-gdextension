@@ -31,7 +31,7 @@ namespace luagdextension {
 class LuaDebug;
 class VariantArguments;
 
-class LuaFunction : public LuaObjectSubclass<sol::protected_function> {
+class LuaFunction : public LuaObjectSubclass<sol::main_protected_function> {
 	GDCLASS(LuaFunction, LuaObject);
 
 public:
@@ -43,12 +43,12 @@ public:
 	Variant invoke(const Variant **args, GDExtensionInt arg_count, GDExtensionCallError &error);
 
 	static Variant invoke_lua(Ref<LuaFunction> f, const VariantArguments& args, bool return_lua_error);
-	static Variant invoke_lua(const sol::protected_function& f, const VariantArguments& args, bool return_lua_error);
+	static Variant invoke_lua(const sol::main_protected_function& f, const VariantArguments& args, bool return_lua_error);
 
 	Callable to_callable() const;
 	Ref<LuaDebug> get_debug_info() const;
 
-	const sol::protected_function& get_function() const;
+	const sol::main_protected_function& get_function() const;
 
 protected:
 	static void _bind_methods();

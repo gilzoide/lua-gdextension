@@ -32,7 +32,7 @@ using namespace godot;
 
 namespace luagdextension {
 
-class LuaTable : public LuaObjectSubclass<sol::table> {
+class LuaTable : public LuaObjectSubclass<sol::main_table> {
 	GDCLASS(LuaTable, LuaObject);
 
 public:
@@ -78,8 +78,8 @@ public:
 	Iterator begin();
 	Iterator end();
 
-	sol::table& get_table();
-	const sol::table& get_table() const;
+	sol::main_table& get_table();
+	const sol::main_table& get_table() const;
 
 protected:
 	static void _bind_methods();

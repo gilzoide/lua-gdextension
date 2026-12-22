@@ -29,7 +29,7 @@ namespace luagdextension {
 struct LuaCoroutinePool {
 	LuaCoroutinePool(lua_State *L);
 
-	sol::thread acquire(const sol::function& f);
+	sol::thread acquire(const sol::main_protected_function& f);
 	void release(const sol::thread& coroutine);
 
 private:

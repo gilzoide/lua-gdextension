@@ -36,7 +36,7 @@ class LuaObject : public RefCounted {
 	GDCLASS(LuaObject, RefCounted);
 
 public:
-	virtual const sol::reference& get_lua_object() const;
+	virtual const sol::main_reference& get_lua_object() const;
 	Ref<LuaState> get_lua_state() const;
 
 	uint64_t get_pointer_value() const;
@@ -60,6 +60,8 @@ protected:
 };
 
 
+// A wrapper may outlive the coroutine that created it. Use main-state
+// references so the registry value stays valid without retaining that coroutine.
 template<class TReference>
 class LuaObjectSubclass : public LuaObject {
 public:
@@ -71,7 +73,6 @@ public:
 			ERR_FAIL_MSG("FIXME: invalid reference to Lua object");
 		}
 		known_objects.insert(lua_object.pointer(), this);
-		keep_thread_alive();
 		lua_state = get_lua_state();
 	}
 	LuaObjectSubclass(const TReference& lua_object) : lua_object(lua_object) {
@@ -79,7 +80,6 @@ public:
 			ERR_FAIL_MSG("FIXME: invalid reference to Lua object");
 		}
 		known_objects.insert(lua_object.pointer(), this);
-		keep_thread_alive();
 		lua_state = get_lua_state();
 	}
 
@@ -87,35 +87,14 @@ public:
 		known_objects.erase(lua_object.pointer());
 	}
 
-	const sol::reference& get_lua_object() const override {
+	const sol::main_reference& get_lua_object() const override {
 		return lua_object;
 	}
 
 private:
-	// References remember the lua_State they were created in. Lua script methods run on
-	// pooled coroutines, so that lua_State may be collected while this Godot-side object
-	// is still alive, leaving get_lua_object().lua_state() dangling. Keep the thread
-	// anchored in the main state's registry for as long as this object lives.
-	void keep_thread_alive() {
-		lua_State *L = lua_object.lua_state();
-		if (L == nullptr) {
-			return;
-		}
-		lua_State *main_L = sol::main_thread(L, L);
-		if (main_L == nullptr || main_L == L) {
-			return;
-		}
-		ERR_FAIL_COND_MSG(!lua_checkstack(L, 1) || !lua_checkstack(main_L, 1), "Cannot keep Lua thread alive: out of stack space");
-		lua_pushthread(L);
-		lua_xmove(L, main_L, 1);
-		thread_keeper = sol::reference(main_L, -1);
-		lua_pop(main_L, 1);
-	}
-
-	// WARNING: keep the declaration order below: members are destroyed in reverse,
-	// so lua_object goes first, then thread_keeper, then the LuaState that owns main_L.
+	// WARNING: do not move this member below `lua_object`
+	// We need to keep the LuaState alive while destroying `lua_object`
 	Ref<LuaState> lua_state;
-	sol::reference thread_keeper;
 
 protected:
 	TReference lua_object;

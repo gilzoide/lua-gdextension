@@ -23,7 +23,7 @@
 
 namespace luagdextension {
 
-const sol::reference& LuaObject::get_lua_object() const {
+const sol::main_reference& LuaObject::get_lua_object() const {
 	ERR_PRINT("LuaObject subclass must override get_lua_object!");
 	abort();
 }

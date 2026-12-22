@@ -28,7 +28,7 @@ using namespace godot;
 
 namespace luagdextension {
 
-class LuaLightUserdata : public LuaObjectSubclass<sol::lightuserdata> {
+class LuaLightUserdata : public LuaObjectSubclass<sol::main_lightuserdata> {
 	GDCLASS(LuaLightUserdata, LuaObject);
 
 public:
