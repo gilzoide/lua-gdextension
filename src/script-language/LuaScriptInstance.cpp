@@ -60,7 +60,7 @@ static GDExtensionPropertyInfo from_PropertyInfo(const PropertyInfo& pinfo) {
 		memnew(StringName(pinfo.name)),
 		memnew(StringName(pinfo.class_name)),
 		pinfo.hint,
-		memnew(StringName(pinfo.hint_string)),
+		memnew(String(pinfo.hint_string)),
 		pinfo.usage,
 	};
 }
@@ -68,7 +68,7 @@ static GDExtensionPropertyInfo from_PropertyInfo(const PropertyInfo& pinfo) {
 static void destroy_PropertyInfo(const GDExtensionPropertyInfo pinfo) {
 	memdelete((StringName *) pinfo.name);
 	memdelete((StringName *) pinfo.class_name);
-	memdelete((StringName *) pinfo.hint_string);
+	memdelete((String *) pinfo.hint_string);
 }
 
 static void destroy_PropertyInfos(const GDExtensionPropertyInfo *pinfos, uint32_t count) {
