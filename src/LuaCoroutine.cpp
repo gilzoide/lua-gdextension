@@ -85,7 +85,7 @@ Variant LuaCoroutine::invoke_lua(Ref<LuaFunction> f, const VariantArguments& arg
 	return invoke_lua(f->get_function(), args, return_lua_error);
 }
 
-Variant LuaCoroutine::invoke_lua(const sol::protected_function& f, const VariantArguments& args, bool return_lua_error) {
+Variant LuaCoroutine::invoke_lua(const sol::main_protected_function& f, const VariantArguments& args, bool return_lua_error) {
 	LuaCoroutinePool pool(f.lua_state());
 	sol::thread coroutine = pool.acquire(f);
 	sol::protected_function_result result = _resume(coroutine.thread_state(), args);

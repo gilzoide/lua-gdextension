@@ -32,7 +32,7 @@ LuaCoroutinePool::LuaCoroutinePool(lua_State *L)
 {
 }
 
-sol::thread LuaCoroutinePool::acquire(const sol::function& f) {
+sol::thread LuaCoroutinePool::acquire(const sol::main_protected_function& f) {
 	StackTopChecker topcheck(L);
 	luaL_getsubtable(L, LUA_REGISTRYINDEX, COROUTINE_POOL_KEY);
 	int pool_index = lua_absindex(L, -1);

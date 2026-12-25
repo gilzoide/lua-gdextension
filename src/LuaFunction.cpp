@@ -54,7 +54,7 @@ Variant LuaFunction::invoke_lua(Ref<LuaFunction> f, const VariantArguments& args
 	return invoke_lua(f->get_function(), args, return_lua_error);
 }
 
-Variant LuaFunction::invoke_lua(const sol::protected_function& f, const VariantArguments& args, bool return_lua_error) {
+Variant LuaFunction::invoke_lua(const sol::main_protected_function& f, const VariantArguments& args, bool return_lua_error) {
 	sol::protected_function_result result = f.call(args);
 	return to_variant(result, return_lua_error);
 }
@@ -69,7 +69,7 @@ Ref<LuaDebug> LuaFunction::get_debug_info() const {
 	return memnew(LuaDebug(std::move(debug)));
 }
 
-const sol::protected_function& LuaFunction::get_function() const {
+const sol::main_protected_function& LuaFunction::get_function() const {
 	return lua_object;
 }
 

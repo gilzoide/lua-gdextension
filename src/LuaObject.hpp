@@ -36,7 +36,7 @@ class LuaObject : public RefCounted {
 	GDCLASS(LuaObject, RefCounted);
 
 public:
-	virtual const sol::reference& get_lua_object() const;
+	virtual const sol::main_reference& get_lua_object() const;
 	Ref<LuaState> get_lua_state() const;
 
 	uint64_t get_pointer_value() const;
@@ -60,6 +60,8 @@ protected:
 };
 
 
+// A wrapper may outlive the coroutine that created it. Use main-state
+// references so the registry value stays valid without retaining that coroutine.
 template<class TReference>
 class LuaObjectSubclass : public LuaObject {
 public:
@@ -85,7 +87,7 @@ public:
 		known_objects.erase(lua_object.pointer());
 	}
 
-	const sol::reference& get_lua_object() const override {
+	const sol::main_reference& get_lua_object() const override {
 		return lua_object;
 	}
 

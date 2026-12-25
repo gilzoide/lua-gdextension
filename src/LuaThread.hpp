@@ -30,7 +30,7 @@ namespace luagdextension {
 
 class LuaDebug;
 
-class LuaThread : public LuaObjectSubclass<sol::thread> {
+class LuaThread : public LuaObjectSubclass<sol::basic_thread<sol::main_reference>> {
 	GDCLASS(LuaThread, LuaObject);
 
 public:

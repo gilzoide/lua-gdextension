@@ -87,7 +87,9 @@ Variant to_variant(const sol::basic_object<ref_t>& object) {
 			}
 
 		case sol::type::thread: {
-			sol::basic_thread<ref_t> thread(object);
+			// is_main_thread() inspects the top of the stack. The thread may
+			// be an earlier return value, so give it its own reference first.
+			sol::thread thread(object);
 			if (thread.is_main_thread()) {
 				return LuaObject::wrap_object<LuaThread>(thread);
 			}
