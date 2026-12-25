@@ -96,6 +96,42 @@ func test_property_setter_name() -> bool:
 	return true
 
 
+func test_property_setter_reentrancy() -> bool:
+	var obj = test_class.new()
+	obj.direct_setter = 42
+	assert(obj.direct_setter == 42, "Setter should be able to store the value with `self.prop = v`")
+	return true
+
+
+func test_property_getter_reentrancy() -> bool:
+	var obj = test_class.new()
+	assert(obj.direct_getter == null, "Getter should be able to read the backing value with `self.prop`")
+	return true
+
+
+func test_nested_property_getters() -> bool:
+	var obj = test_class.new()
+	obj.rawset("cycle_a", 10)
+	obj.rawset("cycle_b", 20)
+	# Both getters should run once before falling back to the first property's raw value.
+	assert(obj.cycle_a == 13)
+	assert(obj.cycle_b == 23)
+	assert(obj.cycle_a == 13)
+	return true
+
+
+func test_nested_property_setters() -> bool:
+	var obj = test_class.new()
+	obj.cycle_a = 10
+	assert(obj.rawget("cycle_a") == 13)
+	assert(obj.rawget("cycle_b") == null)
+	# The guard must be gone for both properties on the next call.
+	obj.cycle_b = 20
+	assert(obj.rawget("cycle_a") == 13)
+	assert(obj.rawget("cycle_b") == 23)
+	return true
+
+
 func test_property__set() -> bool:
 	var obj = test_class.new()
 	assert(obj.rawget("_set_some_property") == null)

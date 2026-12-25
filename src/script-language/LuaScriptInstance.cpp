@@ -132,19 +132,42 @@ LuaScriptInstance::~LuaScriptInstance() {
 	owner_to_instance.erase(owner);
 }
 
-GDExtensionBool set_func(LuaScriptInstance *p_instance, const StringName *p_name, const Variant *p_value) {
-	// 1) try calling `_set`
-	if (const LuaScriptMethod *_set = p_instance->script->get_metadata().methods.getptr(string_names->_set)) {
-		Variant value_was_set = LuaCoroutine::invoke_lua(_set->method, Array::make(p_instance->owner, *p_name, *p_value), false);
-		if (value_was_set) {
-			return true;
-		}
+// RAII guard: keeps the property name in the stack while Lua callbacks run and
+// removes it even if they throw (yielding/awaiting uses C++ exceptions internally).
+class PropertyAccessGuard {
+	LuaScriptInstance *instance;
+
+public:
+	PropertyAccessGuard(LuaScriptInstance *p_instance, const StringName& name) : instance(p_instance) {
+		instance->accessing_properties.push_back(name);
 	}
 
-	// b) try setter function from script property
+	~PropertyAccessGuard() {
+		instance->accessing_properties.remove_at(instance->accessing_properties.size() - 1);
+	}
+};
+
+static bool is_property_being_accessed(const LuaScriptInstance *p_instance, const StringName& name) {
+	return p_instance->accessing_properties.has(name);
+}
+
+GDExtensionBool set_func(LuaScriptInstance *p_instance, const StringName *p_name, const Variant *p_value) {
 	const LuaScriptProperty *property = p_instance->script->get_metadata().properties.getptr(*p_name);
-	if (property && property->set_value(p_instance, *p_value)) {
-		return true;
+	if (!is_property_being_accessed(p_instance, *p_name)) {
+		PropertyAccessGuard guard(p_instance, *p_name);
+
+		// 1) try calling `_set`
+		if (const LuaScriptMethod *_set = p_instance->script->get_metadata().methods.getptr(string_names->_set)) {
+			Variant value_was_set = LuaCoroutine::invoke_lua(_set->method, Array::make(p_instance->owner, *p_name, *p_value), false);
+			if (value_was_set) {
+				return true;
+			}
+		}
+
+		// b) try setter function from script property
+		if (property && property->set_value(p_instance, *p_value)) {
+			return true;
+		}
 	}
 
 	// c) try setting owner Object property
@@ -162,19 +185,23 @@ GDExtensionBool set_func(LuaScriptInstance *p_instance, const StringName *p_name
 }
 
 GDExtensionBool get_func(LuaScriptInstance *p_instance, const StringName *p_name, Variant *p_value) {
-	// a) try calling `_get`
-	if (const LuaScriptMethod *_get = p_instance->script->get_metadata().methods.getptr(string_names->_get)) {
-		Variant value = LuaFunction::invoke_lua(_get->method, Array::make(p_instance->owner, *p_name), false);
-		if (value != Variant()) {
-			*p_value = value;
+	const LuaScriptProperty *property = p_instance->script->get_metadata().properties.getptr(*p_name);
+	if (!is_property_being_accessed(p_instance, *p_name)) {
+		PropertyAccessGuard guard(p_instance, *p_name);
+
+		// a) try calling `_get`
+		if (const LuaScriptMethod *_get = p_instance->script->get_metadata().methods.getptr(string_names->_get)) {
+			Variant value = LuaFunction::invoke_lua(_get->method, Array::make(p_instance->owner, *p_name), false);
+			if (value != Variant()) {
+				*p_value = value;
+				return true;
+			}
+		}
+
+		// b) try getter function from script property
+		if (property && property->get_value(p_instance, *p_value)) {
 			return true;
 		}
-	}
-
-	// b) try getter function from script property
-	const LuaScriptProperty *property = p_instance->script->get_metadata().properties.getptr(*p_name);
-	if (property && property->get_value(p_instance, *p_value)) {
-		return true;
 	}
 
 	// c) access raw data
