@@ -1,5 +1,6 @@
 local TestClassNode = {
 	extends = Node,
+	target_label = export(Label),
 }
 
 function TestClassNode:_init()
